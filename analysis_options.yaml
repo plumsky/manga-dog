@@ -14,6 +14,9 @@ analyzer:
     - windows/**
     - macos/**
     - linux/**
+    # Flutter Intl IDE 插件生成代码，模板固定 import package:flutter/material.dart；
+    # 不手改生成文件，避免插件重新生成时被覆盖。
+    - lib/generated/l10n.dart
 include: package:flutter_lints/flutter.yaml
 
 linter:

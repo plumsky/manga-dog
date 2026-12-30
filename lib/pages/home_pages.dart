@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:manga_dog/utils/app_logger.dart';
 import 'package:manga_dog/utils/files_sort_helper.dart';
@@ -141,6 +141,7 @@ class HomePages extends ConsumerWidget {
                     child: ReflectedWidget(
                       child: RoundedImage(
                         imageFile: File(manga.coverPath ?? ''),
+                        width: 100 * 0.7,
                         height: 100 * 0.7,
                       ),
                     ),

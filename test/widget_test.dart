@@ -1,29 +1,45 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:manga_dog/app.dart';
+import 'package:manga_dog/core/objectbox_database.dart';
+import 'package:manga_dog/models/objectbox_models.dart';
+import 'package:manga_dog/providers/objectbox_database.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MangaReaderApp());
+  testWidgets('MangaReaderApp renders home shell', (WidgetTester tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          objectBoxDatabaseProvider.overrideWith(
+            (ref) async => _FakeObjectBoxDatabase(),
+          ),
+          recentManagerProvider.overrideWith((ref) async => <Manga>[]),
+          databaseStatsProvider.overrideWith(
+            (ref) async => DatabaseStats(
+              mangaCount: 0,
+              bookmarkCount: 0,
+              translationCacheCount: 0,
+              readingHistoryCount: 0,
+              databaseSize: 0,
+            ),
+          ),
+        ],
+        child: const MangaReaderApp(),
+      ),
+    );
+    for (var i = 0; i < 3; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('Manga dog'), findsOneWidget);
+    expect(find.byType(TextField), findsOneWidget);
+    expect(find.byType(IconButton), findsNWidgets(2));
+    expect(find.textContaining('Recent Reads'), findsOneWidget);
   });
+}
+
+class _FakeObjectBoxDatabase implements ObjectBoxDatabase {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

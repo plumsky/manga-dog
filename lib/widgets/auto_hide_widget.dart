@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Supports manual control over auto-hide behavior
 class ControllableAutoHideWidget extends StatefulWidget {

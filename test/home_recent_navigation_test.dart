@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:manga_dog/core/objectbox_database.dart';
@@ -51,28 +51,32 @@ void main() {
     }
 
     expect(find.byType(ListView), findsOneWidget);
-    debugPrint(
-      'Home texts: ${tester.widgetList<Text>(find.byType(Text)).map((text) => text.data).toList()}',
-    );
-    debugPrint(
-      'List axes: ${tester.widgetList<ListView>(find.byType(ListView)).map((list) => list.scrollDirection).toList()}',
-    );
-    debugPrint(
-      'Recent list items: ${find.byType(GestureDetector).evaluate().length}',
-    );
-
-    await tester.tap(
+    // 回归断言：列表项若宽度塌陷为 0，finder 会跳过不可见节点。
+    expect(
       find.descendant(
         of: find.byType(ListView),
         matching: find.byType(GestureDetector),
       ),
+      findsOneWidget,
     );
-    await tester.pump();
+
+    // 点击回调会触发 dart:io 的真实异步 I/O（Directory.exists / Directory.list），
+    // 需在 runAsync 的真实 zone 中驱动，否则 FakeAsync 无法推进 Stream 事件。
+    await tester.runAsync(() async {
+      await tester.tap(
+        find.descendant(
+          of: find.byType(ListView),
+          matching: find.byType(GestureDetector),
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 100)),
     );
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.byType(PhotoView), findsOneWidget);
   });

@@ -51,13 +51,15 @@ void main() {
     }
 
     expect(find.byType(ListView), findsOneWidget);
-    print(
+    debugPrint(
       'Home texts: ${tester.widgetList<Text>(find.byType(Text)).map((text) => text.data).toList()}',
     );
-    print(
+    debugPrint(
       'List axes: ${tester.widgetList<ListView>(find.byType(ListView)).map((list) => list.scrollDirection).toList()}',
     );
-    print('Recent list items: ${find.byType(GestureDetector).evaluate().length}');
+    debugPrint(
+      'Recent list items: ${find.byType(GestureDetector).evaluate().length}',
+    );
 
     await tester.tap(
       find.descendant(

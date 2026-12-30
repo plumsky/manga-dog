@@ -14,6 +14,7 @@ class Manga {
   int? totalPages;
   int? currentPage;
   double? readingProgress;
+  @Property(type: PropertyType.date)
   DateTime? lastReadAt;
   List<String> tags = [];
 
@@ -49,7 +50,9 @@ class Bookmark {
   String mangaIdentifier;
   int pageNumber;
   String? note;
+  @Property(type: PropertyType.date)
   DateTime createdAt;
+  @Property(type: PropertyType.date)
   DateTime? updatedAt;
 
   // relationship
@@ -75,7 +78,9 @@ class TranslationCache {
   String translatedText;
   String sourceLang;
   String targetLang;
+  @Property(type: PropertyType.date)
   DateTime createdAt;
+  @Property(type: PropertyType.date)
   DateTime? lastAccessed;
   int accessCount = 0;
 
@@ -98,6 +103,7 @@ class ReadingHistory {
 
   String mangaIdentifier;
   int pageNumber;
+  @Property(type: PropertyType.date)
   DateTime readAt;
   int durationSeconds;
 

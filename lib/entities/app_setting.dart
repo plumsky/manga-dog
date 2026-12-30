@@ -36,16 +36,21 @@ class AppSetting {
 
   List<String> recentFolders = [];
 
+  @Property(type: PropertyType.date)
   DateTime createdAt = DateTime.now();
+  @Property(type: PropertyType.date)
   DateTime updatedAt = DateTime.now();
 
-  // 获取枚举值的方法
+  // 获取枚举值的方法（由 int 字段派生，不单独持久化）
+  @Transient()
   ReaderViewMode get viewModeEnum => ReaderViewMode.values[viewMode];
   set viewModeEnum(ReaderViewMode mode) => viewMode = mode.index;
 
+  @Transient()
   ZoomMode get zoomModeEnum => ZoomMode.values[zoomMode];
   set zoomModeEnum(ZoomMode mode) => zoomMode = mode.index;
 
+  @Transient()
   TranslationFontStyle get fontStyleEnum => TranslationFontStyle.values[fontStyle];
   set fontStyleEnum(TranslationFontStyle style) => fontStyle = style.index;
 

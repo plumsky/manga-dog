@@ -67,6 +67,9 @@ class HomePages extends ConsumerWidget {
             ),
             onSubmitted: (value) async {
               final type = await FileSystemUtils.getPathType(value);
+              if (!context.mounted) {
+                return;
+              }
               switch (type) {
                 case FileSystemEntityType.directory:
                   _openPathToRead(context, ref, path: value);

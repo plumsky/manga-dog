@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Simple widget that displays a reflection of its child below it.
 class ReflectedWidget extends StatelessWidget {
   final Widget child;
   final double reflectionRatio;
@@ -13,8 +12,8 @@ class ReflectedWidget extends StatelessWidget {
     required this.child,
     this.reflectionRatio = 0.3,
     this.shadowHeight = 20.0,
-    this.opacity = 0.3,
-    this.scale = 0.5,
+    this.opacity = 0.5,
+    this.scale = 1.0,
   });
 
   @override
@@ -22,28 +21,39 @@ class ReflectedWidget extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        /// Original
         child,
-
-        /// Shadow gap between original and reflection
+        SizedBox(height: shadowHeight),
         ShaderMask(
-          blendMode: BlendMode.dstOver,
-          shaderCallback: (Rect bounds) {
-            return LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Colors.black.withAlpha(128), Colors.transparent],
-            ).createShader(bounds);
-          },
-          child: Transform(
-            alignment: Alignment.bottomCenter,
-            transform: Matrix4.identity()..scaleByDouble(1.0, -1.0, 1.0, 1.0), // 垂直翻转
-            child: Opacity(
-              opacity: 0.7,
-              child: child, // 替换为你的实际组件
+          blendMode: BlendMode.dstIn,
+          shaderCallback: (bounds) => LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Colors.white.withValues(alpha: opacity),
+              Colors.transparent,
+            ],
+          ).createShader(bounds),
+          child: ClipRect(
+            child: Align(
+              alignment: Alignment.topCenter,
+              heightFactor: reflectionRatio,
+              child: Transform.scale(
+                scale: scale,
+                alignment: Alignment.topCenter,
+                child: Transform.scale(
+                  scaleY: reflectionRatio,
+                  alignment: Alignment.topCenter,
+                  child: Transform(
+                    alignment: Alignment.center,
+                    transform: Matrix4.identity()
+                      ..scaleByDouble(1.0, -1.0, 1.0, 1.0),
+                    child: child,
+                  ),
+                ),
+              ),
             ),
           ),
-        )
+        ),
       ],
     );
   }

@@ -45,6 +45,7 @@ class ShowPictures extends HookConsumerWidget {
       return () {
         KeyboardManager().unregisterKeyEvent(LogicalKeyboardKey.arrowRight);
         KeyboardManager().unregisterKeyEvent(LogicalKeyboardKey.arrowLeft);
+        zip?.dispose();
       };
     }, []);
 
@@ -131,16 +132,26 @@ class ShowPictures extends HookConsumerWidget {
     );
   }
 
-  Widget _buildZipThumbnail(String path, double height) {
+  Widget _buildZipThumbnail(BuildContext context, String path, double height) {
+    final cacheHeight = (height * MediaQuery.devicePixelRatioOf(context))
+        .round();
     final cacheImage = zip!.getCachedImage(path);
     if (cacheImage != null) {
-      return RoundedImage(imageBytes: cacheImage, height: height);
+      return RoundedImage(
+        imageBytes: cacheImage,
+        height: height,
+        cacheHeight: cacheHeight,
+      );
     }
     return FutureBuilder(
       future: zip!.getImageData(path),
       builder: (context, data) {
         if (data.connectionState == ConnectionState.done && data.hasData) {
-          return RoundedImage(imageBytes: data.data, height: height);
+          return RoundedImage(
+            imageBytes: data.data,
+            height: height,
+            cacheHeight: cacheHeight,
+          );
         } else {
           return RoundedImage(
             height: height,
@@ -226,7 +237,7 @@ class ShowPictures extends HookConsumerWidget {
           },
           child: zip == null
               ? RoundedImage(imageFile: File(imagePaths[index]), height: height)
-              : _buildZipThumbnail(imagePaths[index], height),
+              : _buildZipThumbnail(context, imagePaths[index], height),
         );
       },
       separatorBuilder: (BuildContext context, int index) {

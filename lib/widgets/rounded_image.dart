@@ -10,6 +10,7 @@ class RoundedImage extends StatelessWidget {
   final Uint8List? imageBytes;
   final double? width;
   final double? height;
+  final int? cacheHeight;
   final double borderRadius;
   final BorderRadius? customBorderRadius;
   final BoxFit fit;
@@ -20,12 +21,14 @@ class RoundedImage extends StatelessWidget {
   final BoxBorder? border;
   final bool isCircular;
 
-  const RoundedImage({super.key,
+  const RoundedImage({
+    super.key,
     this.imageUrl,
     this.assetPath,
     this.imageFile,
     this.width,
     this.height,
+    this.cacheHeight,
     this.borderRadius = 8,
     this.customBorderRadius,
     this.fit = BoxFit.cover,
@@ -34,7 +37,8 @@ class RoundedImage extends StatelessWidget {
     this.errorWidget,
     this.shadows,
     this.border,
-    this.isCircular = false, this.imageBytes,
+    this.isCircular = false,
+    this.imageBytes,
   });
 
   @override
@@ -52,10 +56,7 @@ class RoundedImage extends StatelessWidget {
         boxShadow: shadows,
         border: border,
       ),
-      child: ClipRRect(
-        borderRadius: borderRadiusValue,
-        child: _buildImage(),
-      ),
+      child: ClipRRect(borderRadius: borderRadiusValue, child: _buildImage()),
     );
   }
 
@@ -149,6 +150,7 @@ class RoundedImage extends StatelessWidget {
       imageBytes!,
       width: width,
       height: height,
+      cacheHeight: cacheHeight,
       fit: fit,
       errorBuilder: (context, error, stackTrace) {
         return errorWidget ?? _buildDefaultErrorWidget();

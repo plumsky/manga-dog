@@ -43,7 +43,7 @@ class HomePages extends ConsumerWidget {
                   style: TextStyle(color: Colors.red),
                 ),
               ),
-              data: (_) => _buildRecentAndLibrarySection(ref),
+              data: (_) => _buildRecentAndLibrarySection(context, ref),
             ),
           ),
         ],
@@ -98,7 +98,7 @@ class HomePages extends ConsumerWidget {
     );
   }
 
-  Widget _buildRecentAndLibrarySection(WidgetRef ref) {
+  Widget _buildRecentAndLibrarySection(BuildContext context, WidgetRef ref) {
     final recentMangasAsync = ref.watch(recentManagerProvider);
     final statsAsync = ref.watch(databaseStatsProvider);
 
@@ -126,14 +126,20 @@ class HomePages extends ConsumerWidget {
           SizedBox(height: 20),
           recentMangasAsync.when(
             data: (recentMangas) => SizedBox(
-              height: 100,
+              height: 120,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemBuilder: (context, index) {
-                  return ReflectedWidget(
-                    child: RoundedImage(
-                      imageFile: File(recentMangas[index].coverPath ?? ''),
-                      height: 100 * 0.7,
+                  final manga = recentMangas[index];
+                  return GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () =>
+                        _openRecentManga(context, ref, manga.folderPath),
+                    child: ReflectedWidget(
+                      child: RoundedImage(
+                        imageFile: File(manga.coverPath ?? ''),
+                        height: 100 * 0.7,
+                      ),
                     ),
                   );
                 },
@@ -143,15 +149,45 @@ class HomePages extends ConsumerWidget {
             ),
             error: (error, stack) =>
                 Text('error', style: TextStyle(color: Colors.red)),
-            loading: () =>
-                Center(child: LoadingWidget()),
+            loading: () => Center(child: LoadingWidget()),
           ),
         ],
       ),
     );
   }
 
-  Future<void> _openZipToRead(BuildContext context, WidgetRef ref, {String? filePath}) async {
+  Future<void> _openRecentManga(
+    BuildContext context,
+    WidgetRef ref,
+    String? path,
+  ) async {
+    if (path == null || path.isEmpty) {
+      AppLogger.warning('Recent manga has no source path');
+      return;
+    }
+
+    if (await Directory(path).exists()) {
+      if (context.mounted) {
+        await _openPathToRead(context, ref, path: path);
+      }
+      return;
+    }
+
+    if (await File(path).exists()) {
+      if (context.mounted) {
+        await _openZipToRead(context, ref, filePath: path);
+      }
+      return;
+    }
+
+    AppLogger.warning('Recent manga path does not exist: $path');
+  }
+
+  Future<void> _openZipToRead(
+    BuildContext context,
+    WidgetRef ref, {
+    String? filePath,
+  }) async {
     FilePickerResult? result = filePath == null
         ? await FilePicker.platform.pickFiles(
             type: FileType.custom,
@@ -184,13 +220,13 @@ class HomePages extends ConsumerWidget {
     final imagePaths = zip.getImageFileNames();
     final sortedFs = FilesSortHelper.sortFilesByName(imagePaths);
 
-    final db = await ref.watch(objectBoxDatabaseProvider.future);
+    final db = await ref.read(objectBoxDatabaseProvider.future);
     final title = resultPath
         .split(Platform.pathSeparator)
         .last
         .split('.')
         .first;
-    db.addOrUpdateMangaByPath(
+    await db.addOrUpdateMangaByPath(
       path: resultPath,
       title: title,
       totalPages: sortedFs.length,
@@ -213,36 +249,37 @@ class HomePages extends ConsumerWidget {
     WidgetRef ref, {
     String? path,
   }) async {
-    String? result = path ?? await FilePicker.platform.getDirectoryPath();
-    if (result != null) {
-      FileSystemUtils.getFilesInDirectory(result).then((files) async {
-        final fs = files.whereType<File>().toList();
-        final sortedFs = FilesSortHelper.sortFiles(fs);
-
-        final title = result.split(Platform.pathSeparator).last;
-        final db = await ref.watch(objectBoxDatabaseProvider.future);
-        db.addOrUpdateMangaByPath(
-          path: result,
-          title: title,
-          totalPages: sortedFs.length,
-          coverPath: sortedFs.isNotEmpty ? sortedFs.first.path : '',
-        );
-
-        if (!context.mounted) {
-          return;
-        }
-
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) =>
-                ShowPictures(imagePaths: sortedFs.map((e) => e.path).toList()),
-          ),
-        );
-      });
-    } else {
+    final result = path ?? await FilePicker.platform.getDirectoryPath();
+    if (result == null) {
       // User canceled the picker
       AppLogger.warning('Path picking canceled');
+      return;
     }
+
+    final files = await FileSystemUtils.getFilesInDirectory(result);
+    final sortedFs = FilesSortHelper.sortFiles(
+      files.whereType<File>().toList(),
+    );
+
+    final title = result.split(Platform.pathSeparator).last;
+    final db = await ref.read(objectBoxDatabaseProvider.future);
+    await db.addOrUpdateMangaByPath(
+      path: result,
+      title: title,
+      totalPages: sortedFs.length,
+      coverPath: sortedFs.isNotEmpty ? sortedFs.first.path : '',
+    );
+
+    if (!context.mounted) {
+      return;
+    }
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) =>
+            ShowPictures(imagePaths: sortedFs.map((e) => e.path).toList()),
+      ),
+    );
   }
 }

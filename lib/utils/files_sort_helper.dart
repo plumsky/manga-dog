@@ -61,7 +61,6 @@ class FilesSortHelper {
 
       if (_isDigit(code)) {
         // 解析数字
-        int start = i;
         int leadingZeros = 0;
         int value = 0;
 
@@ -80,7 +79,6 @@ class FilesSortHelper {
         parts.add(_CachedNumber(value, leadingZeros));
       } else {
         // 解析文本
-        int start = i;
         final buffer = StringBuffer();
 
         while (i < str.length && !_isDigit(str.codeUnitAt(i))) {

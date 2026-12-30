@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'app_config.dart';
@@ -9,6 +9,7 @@ part of 'app_config.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $AppConfigCopyWith<AppConfig> get copyWith => _$AppConfigCopyWithImpl<AppConfig>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppConfig&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode)&&(identical(other.language, language) || other.language == language)&&(identical(other.firstLaunch, firstLaunch) || other.firstLaunch == firstLaunch)&&(identical(other.viewMode, viewMode) || other.viewMode == viewMode)&&(identical(other.zoomMode, zoomMode) || other.zoomMode == zoomMode)&&(identical(other.autoHideControls, autoHideControls) || other.autoHideControls == autoHideControls)&&(identical(other.enablePageTurnAnimation, enablePageTurnAnimation) || other.enablePageTurnAnimation == enablePageTurnAnimation)&&(identical(other.sourceLanguage, sourceLanguage) || other.sourceLanguage == sourceLanguage)&&(identical(other.targetLanguage, targetLanguage) || other.targetLanguage == targetLanguage)&&(identical(other.translationEngine, translationEngine) || other.translationEngine == translationEngine)&&(identical(other.enableAutoTranslate, enableAutoTranslate) || other.enableAutoTranslate == enableAutoTranslate)&&(identical(other.enableOCR, enableOCR) || other.enableOCR == enableOCR)&&(identical(other.fontStyle, fontStyle) || other.fontStyle == fontStyle)&&(identical(other.fontSize, fontSize) || other.fontSize == fontSize)&&(identical(other.fontColor, fontColor) || other.fontColor == fontColor)&&(identical(other.windowWidth, windowWidth) || other.windowWidth == windowWidth)&&(identical(other.windowHeight, windowHeight) || other.windowHeight == windowHeight)&&(identical(other.isMaximized, isMaximized) || other.isMaximized == isMaximized)&&(identical(other.lastOpenedFolder, lastOpenedFolder) || other.lastOpenedFolder == lastOpenedFolder)&&const DeepCollectionEquality().equals(other.recentFolders, recentFolders));
+  final _this = this as AppConfig;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppConfig&&(identical(other.themeMode, _this.themeMode) || other.themeMode == _this.themeMode)&&(identical(other.language, _this.language) || other.language == _this.language)&&(identical(other.firstLaunch, _this.firstLaunch) || other.firstLaunch == _this.firstLaunch)&&(identical(other.viewMode, _this.viewMode) || other.viewMode == _this.viewMode)&&(identical(other.zoomMode, _this.zoomMode) || other.zoomMode == _this.zoomMode)&&(identical(other.autoHideControls, _this.autoHideControls) || other.autoHideControls == _this.autoHideControls)&&(identical(other.enablePageTurnAnimation, _this.enablePageTurnAnimation) || other.enablePageTurnAnimation == _this.enablePageTurnAnimation)&&(identical(other.sourceLanguage, _this.sourceLanguage) || other.sourceLanguage == _this.sourceLanguage)&&(identical(other.targetLanguage, _this.targetLanguage) || other.targetLanguage == _this.targetLanguage)&&(identical(other.translationEngine, _this.translationEngine) || other.translationEngine == _this.translationEngine)&&(identical(other.enableAutoTranslate, _this.enableAutoTranslate) || other.enableAutoTranslate == _this.enableAutoTranslate)&&(identical(other.enableOCR, _this.enableOCR) || other.enableOCR == _this.enableOCR)&&(identical(other.fontStyle, _this.fontStyle) || other.fontStyle == _this.fontStyle)&&(identical(other.fontSize, _this.fontSize) || other.fontSize == _this.fontSize)&&(identical(other.fontColor, _this.fontColor) || other.fontColor == _this.fontColor)&&(identical(other.windowWidth, _this.windowWidth) || other.windowWidth == _this.windowWidth)&&(identical(other.windowHeight, _this.windowHeight) || other.windowHeight == _this.windowHeight)&&(identical(other.isMaximized, _this.isMaximized) || other.isMaximized == _this.isMaximized)&&(identical(other.lastOpenedFolder, _this.lastOpenedFolder) || other.lastOpenedFolder == _this.lastOpenedFolder)&&const DeepCollectionEquality().equals(other.recentFolders, _this.recentFolders));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hashAll([runtimeType,themeMode,language,firstLaunch,viewMode,zoomMode,autoHideControls,enablePageTurnAnimation,sourceLanguage,targetLanguage,translationEngine,enableAutoTranslate,enableOCR,fontStyle,fontSize,fontColor,windowWidth,windowHeight,isMaximized,lastOpenedFolder,const DeepCollectionEquality().hash(recentFolders)]);
+int get hashCode {
+  final _this = this as AppConfig;
+  return Object.hashAll([runtimeType,_this.themeMode,_this.language,_this.firstLaunch,_this.viewMode,_this.zoomMode,_this.autoHideControls,_this.enablePageTurnAnimation,_this.sourceLanguage,_this.targetLanguage,_this.translationEngine,_this.enableAutoTranslate,_this.enableOCR,_this.fontStyle,_this.fontSize,_this.fontColor,_this.windowWidth,_this.windowHeight,_this.isMaximized,_this.lastOpenedFolder,const DeepCollectionEquality().hash(_this.recentFolders)]);
+}
 
 @override
 String toString() {
-  return 'AppConfig(themeMode: $themeMode, language: $language, firstLaunch: $firstLaunch, viewMode: $viewMode, zoomMode: $zoomMode, autoHideControls: $autoHideControls, enablePageTurnAnimation: $enablePageTurnAnimation, sourceLanguage: $sourceLanguage, targetLanguage: $targetLanguage, translationEngine: $translationEngine, enableAutoTranslate: $enableAutoTranslate, enableOCR: $enableOCR, fontStyle: $fontStyle, fontSize: $fontSize, fontColor: $fontColor, windowWidth: $windowWidth, windowHeight: $windowHeight, isMaximized: $isMaximized, lastOpenedFolder: $lastOpenedFolder, recentFolders: $recentFolders)';
+  final _this = this as AppConfig;
+  return 'AppConfig(themeMode: ${_this.themeMode}, language: ${_this.language}, firstLaunch: ${_this.firstLaunch}, viewMode: ${_this.viewMode}, zoomMode: ${_this.zoomMode}, autoHideControls: ${_this.autoHideControls}, enablePageTurnAnimation: ${_this.enablePageTurnAnimation}, sourceLanguage: ${_this.sourceLanguage}, targetLanguage: ${_this.targetLanguage}, translationEngine: ${_this.translationEngine}, enableAutoTranslate: ${_this.enableAutoTranslate}, enableOCR: ${_this.enableOCR}, fontStyle: ${_this.fontStyle}, fontSize: ${_this.fontSize}, fontColor: ${_this.fontColor}, windowWidth: ${_this.windowWidth}, windowHeight: ${_this.windowHeight}, isMaximized: ${_this.isMaximized}, lastOpenedFolder: ${_this.lastOpenedFolder}, recentFolders: ${_this.recentFolders})';
 }
 
 
@@ -66,7 +72,7 @@ class _$AppConfigCopyWithImpl<$Res>
 /// Create a copy of AppConfig
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? themeMode = null,Object? language = null,Object? firstLaunch = null,Object? viewMode = null,Object? zoomMode = null,Object? autoHideControls = null,Object? enablePageTurnAnimation = null,Object? sourceLanguage = null,Object? targetLanguage = null,Object? translationEngine = null,Object? enableAutoTranslate = null,Object? enableOCR = null,Object? fontStyle = null,Object? fontSize = null,Object? fontColor = null,Object? windowWidth = null,Object? windowHeight = null,Object? isMaximized = null,Object? lastOpenedFolder = freezed,Object? recentFolders = null,}) {
-  return _then(_self.copyWith(
+  return _then(AppConfig(
 themeMode: null == themeMode ? _self.themeMode : themeMode // ignore: cast_nullable_to_non_nullable
 as ThemeMode,language: null == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
 as String,firstLaunch: null == firstLaunch ? _self.firstLaunch : firstLaunch // ignore: cast_nullable_to_non_nullable
@@ -228,7 +234,7 @@ return $default(_that.themeMode,_that.language,_that.firstLaunch,_that.viewMode,
 @JsonSerializable()
 
 class _AppConfig implements AppConfig {
-  const _AppConfig({this.themeMode = ThemeMode.system, this.language = 'zh-CN', this.firstLaunch = true, this.viewMode = ReaderViewMode.single, this.zoomMode = ZoomMode.fitWidth, this.autoHideControls = true, this.enablePageTurnAnimation = true, this.sourceLanguage = 'auto', this.targetLanguage = 'zh-CN', this.translationEngine = 'google', this.enableAutoTranslate = false, this.enableOCR = true, this.fontStyle = TranslationFontStyle.comic, this.fontSize = 16, this.fontColor = '#000000', this.windowWidth = 1280.0, this.windowHeight = 720.0, this.isMaximized = false, this.lastOpenedFolder, final  List<String> recentFolders = const []}): _recentFolders = recentFolders;
+  const _AppConfig({this.themeMode = ThemeMode.system, this.language = 'zh-CN', this.firstLaunch = true, this.viewMode = ReaderViewMode.single, this.zoomMode = ZoomMode.fitWidth, this.autoHideControls = true, this.enablePageTurnAnimation = true, this.sourceLanguage = 'auto', this.targetLanguage = 'zh-CN', this.translationEngine = 'google', this.enableAutoTranslate = false, this.enableOCR = true, this.fontStyle = TranslationFontStyle.comic, this.fontSize = 16, this.fontColor = '#000000', this.windowWidth = 1280.0, this.windowHeight = 720.0, this.isMaximized = false, this.lastOpenedFolder,  List<String> recentFolders = const []}): _recentFolders = recentFolders;
   factory _AppConfig.fromJson(Map<String, dynamic> json) => _$AppConfigFromJson(json);
 
 @override@JsonKey() final  ThemeMode themeMode;
@@ -271,16 +277,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppConfig&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode)&&(identical(other.language, language) || other.language == language)&&(identical(other.firstLaunch, firstLaunch) || other.firstLaunch == firstLaunch)&&(identical(other.viewMode, viewMode) || other.viewMode == viewMode)&&(identical(other.zoomMode, zoomMode) || other.zoomMode == zoomMode)&&(identical(other.autoHideControls, autoHideControls) || other.autoHideControls == autoHideControls)&&(identical(other.enablePageTurnAnimation, enablePageTurnAnimation) || other.enablePageTurnAnimation == enablePageTurnAnimation)&&(identical(other.sourceLanguage, sourceLanguage) || other.sourceLanguage == sourceLanguage)&&(identical(other.targetLanguage, targetLanguage) || other.targetLanguage == targetLanguage)&&(identical(other.translationEngine, translationEngine) || other.translationEngine == translationEngine)&&(identical(other.enableAutoTranslate, enableAutoTranslate) || other.enableAutoTranslate == enableAutoTranslate)&&(identical(other.enableOCR, enableOCR) || other.enableOCR == enableOCR)&&(identical(other.fontStyle, fontStyle) || other.fontStyle == fontStyle)&&(identical(other.fontSize, fontSize) || other.fontSize == fontSize)&&(identical(other.fontColor, fontColor) || other.fontColor == fontColor)&&(identical(other.windowWidth, windowWidth) || other.windowWidth == windowWidth)&&(identical(other.windowHeight, windowHeight) || other.windowHeight == windowHeight)&&(identical(other.isMaximized, isMaximized) || other.isMaximized == isMaximized)&&(identical(other.lastOpenedFolder, lastOpenedFolder) || other.lastOpenedFolder == lastOpenedFolder)&&const DeepCollectionEquality().equals(other._recentFolders, _recentFolders));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppConfig&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode)&&(identical(other.language, language) || other.language == language)&&(identical(other.firstLaunch, firstLaunch) || other.firstLaunch == firstLaunch)&&(identical(other.viewMode, viewMode) || other.viewMode == viewMode)&&(identical(other.zoomMode, zoomMode) || other.zoomMode == zoomMode)&&(identical(other.autoHideControls, autoHideControls) || other.autoHideControls == autoHideControls)&&(identical(other.enablePageTurnAnimation, enablePageTurnAnimation) || other.enablePageTurnAnimation == enablePageTurnAnimation)&&(identical(other.sourceLanguage, sourceLanguage) || other.sourceLanguage == sourceLanguage)&&(identical(other.targetLanguage, targetLanguage) || other.targetLanguage == targetLanguage)&&(identical(other.translationEngine, translationEngine) || other.translationEngine == translationEngine)&&(identical(other.enableAutoTranslate, enableAutoTranslate) || other.enableAutoTranslate == enableAutoTranslate)&&(identical(other.enableOCR, enableOCR) || other.enableOCR == enableOCR)&&(identical(other.fontStyle, fontStyle) || other.fontStyle == fontStyle)&&(identical(other.fontSize, fontSize) || other.fontSize == fontSize)&&(identical(other.fontColor, fontColor) || other.fontColor == fontColor)&&(identical(other.windowWidth, windowWidth) || other.windowWidth == windowWidth)&&(identical(other.windowHeight, windowHeight) || other.windowHeight == windowHeight)&&(identical(other.isMaximized, isMaximized) || other.isMaximized == isMaximized)&&(identical(other.lastOpenedFolder, lastOpenedFolder) || other.lastOpenedFolder == lastOpenedFolder)&&const DeepCollectionEquality().equals(other.recentFolders, _recentFolders));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hashAll([runtimeType,themeMode,language,firstLaunch,viewMode,zoomMode,autoHideControls,enablePageTurnAnimation,sourceLanguage,targetLanguage,translationEngine,enableAutoTranslate,enableOCR,fontStyle,fontSize,fontColor,windowWidth,windowHeight,isMaximized,lastOpenedFolder,const DeepCollectionEquality().hash(_recentFolders)]);
+int get hashCode {
+    return Object.hashAll([runtimeType,themeMode,language,firstLaunch,viewMode,zoomMode,autoHideControls,enablePageTurnAnimation,sourceLanguage,targetLanguage,translationEngine,enableAutoTranslate,enableOCR,fontStyle,fontSize,fontColor,windowWidth,windowHeight,isMaximized,lastOpenedFolder,const DeepCollectionEquality().hash(_recentFolders)]);
+}
 
 @override
 String toString() {
-  return 'AppConfig(themeMode: $themeMode, language: $language, firstLaunch: $firstLaunch, viewMode: $viewMode, zoomMode: $zoomMode, autoHideControls: $autoHideControls, enablePageTurnAnimation: $enablePageTurnAnimation, sourceLanguage: $sourceLanguage, targetLanguage: $targetLanguage, translationEngine: $translationEngine, enableAutoTranslate: $enableAutoTranslate, enableOCR: $enableOCR, fontStyle: $fontStyle, fontSize: $fontSize, fontColor: $fontColor, windowWidth: $windowWidth, windowHeight: $windowHeight, isMaximized: $isMaximized, lastOpenedFolder: $lastOpenedFolder, recentFolders: $recentFolders)';
+    return 'AppConfig(themeMode: $themeMode, language: $language, firstLaunch: $firstLaunch, viewMode: $viewMode, zoomMode: $zoomMode, autoHideControls: $autoHideControls, enablePageTurnAnimation: $enablePageTurnAnimation, sourceLanguage: $sourceLanguage, targetLanguage: $targetLanguage, translationEngine: $translationEngine, enableAutoTranslate: $enableAutoTranslate, enableOCR: $enableOCR, fontStyle: $fontStyle, fontSize: $fontSize, fontColor: $fontColor, windowWidth: $windowWidth, windowHeight: $windowHeight, isMaximized: $isMaximized, lastOpenedFolder: $lastOpenedFolder, recentFolders: $recentFolders)';
 }
 
 

@@ -3,8 +3,11 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:path/path.dart' as p;
 import 'package:manga_dog/utils/app_logger.dart';
 import 'package:manga_dog/utils/files_sort_helper.dart';
+import 'package:manga_dog/utils/page_source.dart';
+import 'package:manga_dog/utils/pdf_page_source.dart';
 import 'package:manga_dog/utils/zip_image_cache_manager.dart';
 import 'package:manga_dog/widgets/loading_widget.dart';
 import 'package:manga_dog/widgets/reflected_widget.dart';
@@ -75,7 +78,7 @@ class HomePages extends ConsumerWidget {
                   _openPathToRead(context, ref, path: value);
                   break;
                 case FileSystemEntityType.file:
-                  _openZipToRead(context, ref, filePath: value);
+                  _openFileToRead(context, ref, filePath: value);
                   break;
                 default:
                   AppLogger.warning('Invalid path: $value');
@@ -86,7 +89,7 @@ class HomePages extends ConsumerWidget {
         ),
         IconButton(
           onPressed: () {
-            _openZipToRead(context, ref);
+            _openFileToRead(context, ref);
           },
           icon: Icon(Icons.file_open, color: Colors.white),
         ),
@@ -179,7 +182,7 @@ class HomePages extends ConsumerWidget {
 
     if (await File(path).exists()) {
       if (context.mounted) {
-        await _openZipToRead(context, ref, filePath: path);
+        await _openFileToRead(context, ref, filePath: path);
       }
       return;
     }
@@ -187,63 +190,117 @@ class HomePages extends ConsumerWidget {
     AppLogger.warning('Recent manga path does not exist: $path');
   }
 
-  Future<void> _openZipToRead(
+  /// Picks an archive or PDF (or uses [filePath]) and routes by extension.
+  Future<void> _openFileToRead(
     BuildContext context,
     WidgetRef ref, {
     String? filePath,
   }) async {
-    FilePickerResult? result = filePath == null
-        ? await FilePicker.platform.pickFiles(
-            type: FileType.custom,
-            allowedExtensions: [
-              'zip',
-              'tgz',
-              'tbz',
-              'tar',
-              'gz',
-              'gzip',
-              'bz2',
-              'bzip2',
-            ],
-          )
-        : null;
-    if (result == null && filePath == null) {
-      // User canceled the picker
+    String? resultPath = filePath;
+    if (resultPath == null) {
+      final result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: [
+          'zip',
+          'tgz',
+          'tbz',
+          'tar',
+          'gz',
+          'gzip',
+          'bz2',
+          'bzip2',
+          'pdf',
+        ],
+      );
+      resultPath = result?.paths.first;
+    }
+    if (resultPath == null || resultPath.isEmpty) {
       AppLogger.warning('File picking canceled');
       return;
     }
-
-    final zipPaths = result?.paths;
-    if (zipPaths == null && filePath == null) {
-      AppLogger.warning('No file selected');
+    if (!context.mounted) {
       return;
     }
-    final resultPath = filePath ?? (zipPaths?.first ?? '');
-    final zip = ZipImageCacheManager(resultPath);
+
+    if (p.extension(resultPath).toLowerCase() == '.pdf') {
+      await _openPdfToRead(context, ref, filePath: resultPath);
+    } else {
+      await _openArchiveToRead(context, ref, filePath: resultPath);
+    }
+  }
+
+  Future<void> _openPdfToRead(
+    BuildContext context,
+    WidgetRef ref, {
+    required String filePath,
+  }) async {
+    final source = PdfPageSource(filePath);
+    try {
+      final pageCount = await source.initialize();
+      if (pageCount <= 0) {
+        throw StateError('PDF contains no pages');
+      }
+      final coverPath = await source.writeCoverPng();
+      final db = await ref.read(objectBoxDatabaseProvider.future);
+      await db.addOrUpdateMangaByPath(
+        path: filePath,
+        title: p.basenameWithoutExtension(filePath),
+        totalPages: pageCount,
+        coverPath: coverPath,
+      );
+
+      if (!context.mounted) {
+        source.dispose();
+        return;
+      }
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => ShowPictures(source: source),
+        ),
+      );
+    } catch (error, stackTrace) {
+      source.dispose();
+      AppLogger.error(
+        'Failed to open PDF: $filePath',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to open PDF: $error')),
+        );
+      }
+    }
+  }
+
+  Future<void> _openArchiveToRead(
+    BuildContext context,
+    WidgetRef ref, {
+    required String filePath,
+  }) async {
+    final zip = ZipImageCacheManager(filePath);
     await zip.initialize();
     final imagePaths = zip.getImageFileNames();
     final sortedFs = FilesSortHelper.sortFilesByName(imagePaths);
 
     final db = await ref.read(objectBoxDatabaseProvider.future);
-    final title = resultPath
-        .split(Platform.pathSeparator)
-        .last
-        .split('.')
-        .first;
+    final title = p.basenameWithoutExtension(filePath);
     await db.addOrUpdateMangaByPath(
-      path: resultPath,
+      path: filePath,
       title: title,
       totalPages: sortedFs.length,
       coverPath: sortedFs.isNotEmpty ? sortedFs.first : '',
     );
 
     if (!context.mounted) {
+      zip.dispose();
       return;
     }
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => ShowPictures(imagePaths: sortedFs, zip: zip),
+        builder: (context) => ShowPictures(source: ArchivePageSource(zip)),
       ),
     );
   }
@@ -281,8 +338,9 @@ class HomePages extends ConsumerWidget {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) =>
-            ShowPictures(imagePaths: sortedFs.map((e) => e.path).toList()),
+        builder: (context) => ShowPictures(
+          source: DirectoryPageSource(sortedFs.map((e) => e.path).toList()),
+        ),
       ),
     );
   }

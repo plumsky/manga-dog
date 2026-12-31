@@ -43,3 +43,8 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# PDFium native libraries fetched at build time by tool/pdfium_fetch.py
+/windows/pdfium/*.dll*
+/macos/pdfium/*.dylib*
+/linux/pdfium/*.so*

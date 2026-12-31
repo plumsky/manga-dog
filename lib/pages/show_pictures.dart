@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -7,7 +5,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:manga_dog/utils/app_logger.dart';
 import 'package:manga_dog/utils/keyboard_manager.dart';
-import 'package:manga_dog/utils/zip_image_cache_manager.dart';
+import 'package:manga_dog/utils/page_source.dart';
 import 'package:photo_view/photo_view.dart';
 
 import '../widgets/auto_hide_widget.dart';
@@ -15,10 +13,9 @@ import '../widgets/loading_widget.dart';
 import '../widgets/rounded_image.dart';
 
 class ShowPictures extends HookConsumerWidget {
-  ShowPictures({super.key, required this.imagePaths, this.zip});
+  ShowPictures({super.key, required this.source});
 
-  final List<String> imagePaths;
-  final ZipImageCacheManager? zip;
+  final MangaPageSource source;
   final ScrollController _controller = ScrollController();
 
   final GlobalKey<ControllableAutoHideWidgetState> _widgetKeyPage = GlobalKey();
@@ -33,19 +30,23 @@ class ShowPictures extends HookConsumerWidget {
     final visible = useState(true);
 
     useEffect(() {
-      _controller.addListener(() {
-        final current =
-            (_controller.position.pixels * imagePaths.length) ~/
-            _controller.position.maxScrollExtent;
+      void onScroll() {
+        final current = source.pageCount == 0
+            ? 0
+            : (_controller.position.pixels * source.pageCount) ~/
+                _controller.position.maxScrollExtent;
         if (current != selectedIndex.value) {
           scrollIndex.value = current;
         }
-      });
-      _initKeyActions(imagePaths.length, selectedIndex);
+      }
+
+      _controller.addListener(onScroll);
+      _initKeyActions(source.pageCount, selectedIndex);
       return () {
+        _controller.removeListener(onScroll);
         KeyboardManager().unregisterKeyEvent(LogicalKeyboardKey.arrowRight);
         KeyboardManager().unregisterKeyEvent(LogicalKeyboardKey.arrowLeft);
-        zip?.dispose();
+        source.dispose();
       };
     }, []);
 
@@ -75,14 +76,16 @@ class ShowPictures extends HookConsumerWidget {
                         SizedBox(width: 8),
                         Expanded(
                           child: LinearProgressIndicator(
-                            value: scrollIndex.value / (imagePaths.length - 1),
+                            value: source.pageCount > 1
+                                ? scrollIndex.value / (source.pageCount - 1)
+                                : 0,
                             color: Colors.white,
                             backgroundColor: Colors.grey,
                           ),
                         ),
                         SizedBox(width: 8),
                         Text(
-                          '${imagePaths.length}',
+                          '${source.pageCount}',
                           style: TextStyle(color: Colors.white, fontSize: 12),
                         ),
                         Spacer(),
@@ -132,19 +135,23 @@ class ShowPictures extends HookConsumerWidget {
     );
   }
 
-  Widget _buildZipThumbnail(BuildContext context, String path, double height) {
+  Widget _buildPageThumbnail(
+    BuildContext context,
+    int index,
+    double height,
+  ) {
     final cacheHeight = (height * MediaQuery.devicePixelRatioOf(context))
         .round();
-    final cacheImage = zip!.getCachedImage(path);
-    if (cacheImage != null) {
+    final cached = source.getCachedPage(index);
+    if (cached != null) {
       return RoundedImage(
-        imageBytes: cacheImage,
+        imageBytes: cached,
         height: height,
         cacheHeight: cacheHeight,
       );
     }
     return FutureBuilder(
-      future: zip!.getImageData(path),
+      future: source.getPageBytes(index),
       builder: (context, data) {
         if (data.connectionState == ConnectionState.done && data.hasData) {
           return RoundedImage(
@@ -152,12 +159,11 @@ class ShowPictures extends HookConsumerWidget {
             height: height,
             cacheHeight: cacheHeight,
           );
-        } else {
-          return RoundedImage(
-            height: height,
-            placeholder: Center(child: LoadingWidget()),
-          );
         }
+        return RoundedImage(
+          height: height,
+          placeholder: Center(child: LoadingWidget()),
+        );
       },
     );
   }
@@ -174,25 +180,36 @@ class ShowPictures extends HookConsumerWidget {
     ValueNotifier<int> selectedIndex,
     ValueNotifier<bool> visible,
   ) {
+    final index = source.pageCount == 0
+        ? 0
+        : selectedIndex.value.clamp(0, source.pageCount - 1);
+    final streamingProvider = source.mainImageProvider(index);
+    final viewer = streamingProvider != null
+        ? PhotoView(
+            scaleStateChangedCallback: (scale) {
+              _onScaleChangedEvent(scale, visible);
+            },
+            imageProvider: streamingProvider,
+          )
+        : FutureBuilder(
+            future: source.getPageBytes(index),
+            builder: (context, data) {
+              return data.connectionState == ConnectionState.done &&
+                      data.hasData
+                  ? PhotoView(
+                      scaleStateChangedCallback: (scale) {
+                        _onScaleChangedEvent(scale, visible);
+                      },
+                      imageProvider: MemoryImage(data.data!),
+                    )
+                  : Center(child: LoadingWidget());
+            },
+          );
+
     return Stack(
       alignment: AlignmentGeometry.topCenter,
       children: [
-        zip == null
-            ? PhotoView(
-                scaleStateChangedCallback: (scale) {
-                  _onScaleChangedEvent(scale, visible);
-                },
-                imageProvider: FileImage(File(imagePaths[selectedIndex.value])),
-              )
-            : FutureBuilder(
-                future: zip!.getImageData(imagePaths[selectedIndex.value]),
-                builder: (context, data) {
-                  return data.connectionState == ConnectionState.done &&
-                          data.hasData
-                      ? PhotoView(imageProvider: MemoryImage(data.data!))
-                      : Center(child: LoadingWidget());
-                },
-              ),
+        viewer,
         Positioned(
           top: 40,
           child: IgnorePointer(
@@ -208,7 +225,7 @@ class ShowPictures extends HookConsumerWidget {
                 child: Padding(
                   padding: const EdgeInsets.all(10.0),
                   child: Text(
-                    '${selectedIndex.value + 1} / ${imagePaths.length}',
+                    '${index + 1} / ${source.pageCount}',
                     style: TextStyle(color: Colors.white, fontSize: 16),
                   ),
                 ),
@@ -235,15 +252,13 @@ class ShowPictures extends HookConsumerWidget {
             selectedIndex.value = index;
             _widgetKeyPage.currentState?.show();
           },
-          child: zip == null
-              ? RoundedImage(imageFile: File(imagePaths[index]), height: height)
-              : _buildZipThumbnail(context, imagePaths[index], height),
+          child: _buildPageThumbnail(context, index, height),
         );
       },
       separatorBuilder: (BuildContext context, int index) {
         return SizedBox(width: 8);
       },
-      itemCount: imagePaths.length,
+      itemCount: source.pageCount,
     );
   }
 
@@ -251,7 +266,7 @@ class ShowPictures extends HookConsumerWidget {
     KeyboardManager().registerKeyEvent(
       key: LogicalKeyboardKey.arrowRight,
       onUp: () {
-        if (selectedIndex.value < maxIndex) {
+        if (selectedIndex.value < maxIndex - 1) {
           selectedIndex.value += 1;
         }
       },

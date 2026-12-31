@@ -106,6 +106,35 @@ foreach(bundled_library ${PLUGIN_BUNDLED_LIBRARIES})
     COMPONENT Runtime)
 endforeach(bundled_library)
 
+# Fetch the PDFium native library at build time from a PyPI-compatible mirror.
+# Override PDFIUM_MIRROR / PDFIUM_WHEEL_URL_* for an internal mirror.
+find_package(Python3 COMPONENTS Interpreter QUIET)
+if(Python3_Interpreter_FOUND)
+  set(PDFIUM_PYTHON "${Python3_EXECUTABLE}")
+else()
+  find_program(PDFIUM_PYTHON NAMES python3 python REQUIRED)
+endif()
+if(CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64")
+  set(PDFIUM_ARCH "arm64")
+else()
+  set(PDFIUM_ARCH "x64")
+endif()
+set(PDFIUM_LIBRARY "${CMAKE_BINARY_DIR}/pdfium/libpdfium.so")
+execute_process(
+  COMMAND "${PDFIUM_PYTHON}" "${CMAKE_CURRENT_SOURCE_DIR}/../tool/pdfium_fetch.py"
+    --platform linux --arch "${PDFIUM_ARCH}"
+    --out "${PDFIUM_LIBRARY}"
+    --cache-dir "${CMAKE_BINARY_DIR}/pdfium/cache"
+  RESULT_VARIABLE PDFIUM_FETCH_RESULT
+)
+if(NOT PDFIUM_FETCH_RESULT EQUAL 0)
+  message(FATAL_ERROR "Failed to fetch PDFium native library for Linux (${PDFIUM_ARCH}); "
+    "check PDFIUM_MIRROR / network access to the configured mirror.")
+endif()
+install(FILES "${PDFIUM_LIBRARY}"
+  DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
+  COMPONENT Runtime)
+
 # Copy the native assets provided by the build.dart from all packages.
 set(NATIVE_ASSETS_DIR "${PROJECT_BUILD_DIR}native_assets/linux/")
 install(DIRECTORY "${NATIVE_ASSETS_DIR}"

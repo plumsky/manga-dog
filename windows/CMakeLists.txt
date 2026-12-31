@@ -87,6 +87,30 @@ if(PLUGIN_BUNDLED_LIBRARIES)
     COMPONENT Runtime)
 endif()
 
+# Fetch the PDFium native library at build time from a PyPI-compatible mirror.
+# Override PDFIUM_MIRROR / PDFIUM_WHEEL_URL_* for an internal mirror.
+find_package(Python3 COMPONENTS Interpreter QUIET)
+if(Python3_Interpreter_FOUND)
+  set(PDFIUM_PYTHON "${Python3_EXECUTABLE}")
+else()
+  find_program(PDFIUM_PYTHON NAMES python3 python REQUIRED)
+endif()
+set(PDFIUM_LIBRARY "${CMAKE_BINARY_DIR}/pdfium/pdfium.dll")
+execute_process(
+  COMMAND "${PDFIUM_PYTHON}" "${CMAKE_CURRENT_SOURCE_DIR}/../tool/pdfium_fetch.py"
+    --platform windows --arch x64
+    --out "${PDFIUM_LIBRARY}"
+    --cache-dir "${CMAKE_BINARY_DIR}/pdfium/cache"
+  RESULT_VARIABLE PDFIUM_FETCH_RESULT
+)
+if(NOT PDFIUM_FETCH_RESULT EQUAL 0)
+  message(FATAL_ERROR "Failed to fetch PDFium native library for Windows; "
+    "check PDFIUM_MIRROR / network access to the configured mirror.")
+endif()
+install(FILES "${PDFIUM_LIBRARY}"
+  DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
+  COMPONENT Runtime)
+
 # Copy the native assets provided by the build.dart from all packages.
 set(NATIVE_ASSETS_DIR "${PROJECT_BUILD_DIR}native_assets/windows/")
 install(DIRECTORY "${NATIVE_ASSETS_DIR}"

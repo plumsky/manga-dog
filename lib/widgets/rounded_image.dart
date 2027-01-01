@@ -10,6 +10,7 @@ class RoundedImage extends StatelessWidget {
   final Uint8List? imageBytes;
   final double? width;
   final double? height;
+  final int? cacheWidth;
   final int? cacheHeight;
   final double borderRadius;
   final BorderRadius? customBorderRadius;
@@ -28,6 +29,7 @@ class RoundedImage extends StatelessWidget {
     this.imageFile,
     this.width,
     this.height,
+    this.cacheWidth,
     this.cacheHeight,
     this.borderRadius = 8,
     this.customBorderRadius,
@@ -79,6 +81,8 @@ class RoundedImage extends StatelessWidget {
       imageUrl!,
       width: width,
       height: height,
+      cacheWidth: cacheWidth,
+      cacheHeight: cacheHeight,
       fit: fit,
       loadingBuilder: (context, child, loadingProgress) {
         if (loadingProgress == null) return child;
@@ -95,6 +99,8 @@ class RoundedImage extends StatelessWidget {
       assetPath!,
       width: width,
       height: height,
+      cacheWidth: cacheWidth,
+      cacheHeight: cacheHeight,
       fit: fit,
       errorBuilder: (context, error, stackTrace) {
         return errorWidget ?? _buildDefaultErrorWidget();
@@ -107,6 +113,8 @@ class RoundedImage extends StatelessWidget {
       imageFile!,
       width: width,
       height: height,
+      cacheWidth: cacheWidth,
+      cacheHeight: cacheHeight,
       fit: fit,
       errorBuilder: (context, error, stackTrace) {
         return errorWidget ?? _buildDefaultErrorWidget();
@@ -150,6 +158,7 @@ class RoundedImage extends StatelessWidget {
       imageBytes!,
       width: width,
       height: height,
+      cacheWidth: cacheWidth,
       cacheHeight: cacheHeight,
       fit: fit,
       errorBuilder: (context, error, stackTrace) {

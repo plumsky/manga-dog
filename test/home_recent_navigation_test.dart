@@ -14,7 +14,18 @@ void main() {
     final directory =
         await tester.runAsync(Directory.systemTemp.createTemp) ??
         (throw StateError('Could not create test directory'));
-    addTearDown(() => tester.runAsync(() => directory.delete(recursive: true)));
+    addTearDown(() => tester.runAsync(() async {
+      // On Windows, FileImage can briefly keep the cover file open after the
+      // widget tree is torn down; retry rather than failing the whole test.
+      for (var attempt = 0; attempt < 10; attempt++) {
+        try {
+          await directory.delete(recursive: true);
+          return;
+        } on PathAccessException {
+          await Future<void>.delayed(const Duration(milliseconds: 50));
+        }
+      }
+    }));
     final cover = File('${directory.path}${Platform.pathSeparator}cover.png');
     await tester.runAsync(() => cover.writeAsBytes([]));
 

@@ -7,9 +7,10 @@ import 'dart:typed_data';
 import 'package:archive/archive.dart';
 
 class ZipImageCacheManager {
-  static const _maxCachedImages = 8;
+  static const defaultMaxCachedImages = 32;
 
   final String zipPath;
+  final int maxCachedImages;
   final LinkedHashMap<String, Uint8List> _imageCache = LinkedHashMap();
   final Map<String, Future<Uint8List>> _pendingImages = {};
   final Map<int, Completer<Object?>> _pendingRequests = {};
@@ -21,7 +22,7 @@ class ZipImageCacheManager {
   int _nextRequestId = 0;
   bool _disposed = false;
 
-  ZipImageCacheManager(this.zipPath);
+  ZipImageCacheManager(this.zipPath, {this.maxCachedImages = defaultMaxCachedImages});
 
   Future<void> initialize() async {
     final bytes = await File(zipPath).readAsBytes();
@@ -93,7 +94,7 @@ class ZipImageCacheManager {
   void _cacheImage(String path, Uint8List image) {
     _imageCache.remove(path);
     _imageCache[path] = image;
-    if (_imageCache.length > _maxCachedImages) {
+    if (_imageCache.length > maxCachedImages) {
       _imageCache.remove(_imageCache.keys.first);
     }
   }

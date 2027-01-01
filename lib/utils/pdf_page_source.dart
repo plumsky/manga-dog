@@ -59,7 +59,7 @@ class PdfPageSource extends MangaPageSource {
     this.pdfPath, {
     this.dpi = 72.0,
     this.pngLevel = 3,
-    this.maxCachedPages = 8,
+    this.maxCachedPages = 32,
   }) : _cacheKeyPrefix = sha256.convert(utf8.encode(pdfPath)).toString();
 
   final String pdfPath;

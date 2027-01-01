@@ -20,9 +20,8 @@ final translationCacheBoxProvider = FutureProvider<Box<TranslationCache>>((ref) 
 });
 
 final recentManagerProvider = FutureProvider<List<Manga>>((ref) async {
-  final db = await ref.read(objectBoxDatabaseProvider.future);
-  final allMangas = db.mangaBox.getAll();
-  return allMangas.take(10).toList();
+  final db = await ref.watch(objectBoxDatabaseProvider.future);
+  return db.getRecentlyOpenedManga(limit: 10);
 });
 
 final databaseStatsProvider = FutureProvider<DatabaseStats>((ref) async {

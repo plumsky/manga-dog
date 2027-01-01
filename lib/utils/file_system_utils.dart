@@ -149,12 +149,9 @@ class FileSystemUtils {
         return null;
       }
 
-      final entity = File(path);
-      final exists = await entity.exists();
-      if (!exists) return null;
-
-      final stat = await entity.stat();
-      return stat.type;
+      final type = await FileSystemEntity.type(path);
+      if (type == FileSystemEntityType.notFound) return null;
+      return type;
 
     } catch (e) {
       AppLogger.error('Get path type failed: $e');

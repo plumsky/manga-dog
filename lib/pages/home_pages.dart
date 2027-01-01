@@ -265,6 +265,7 @@ class HomePages extends ConsumerWidget {
         totalPages: pageCount,
         coverPath: coverPath,
       );
+      _refreshRecentReads(ref);
 
       if (!context.mounted) {
         source.dispose();
@@ -303,12 +304,16 @@ class HomePages extends ConsumerWidget {
 
     final db = await ref.read(objectBoxDatabaseProvider.future);
     final title = p.basenameWithoutExtension(filePath);
+    final coverPath = sortedFs.isEmpty
+        ? ''
+        : await zip.writeCoverPng(sortedFs.first);
     await db.addOrUpdateMangaByPath(
       path: filePath,
       title: title,
       totalPages: sortedFs.length,
-      coverPath: sortedFs.isNotEmpty ? sortedFs.first : '',
+      coverPath: coverPath,
     );
+    _refreshRecentReads(ref);
 
     if (!context.mounted) {
       zip.dispose();
@@ -347,6 +352,7 @@ class HomePages extends ConsumerWidget {
       totalPages: sortedFs.length,
       coverPath: sortedFs.isNotEmpty ? sortedFs.first.path : '',
     );
+    _refreshRecentReads(ref);
 
     if (!context.mounted) {
       return;
@@ -360,5 +366,12 @@ class HomePages extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  /// Invalidates cached recent-read providers after a manga is opened so that
+  /// returning from the reader shows the newly recorded entry and updated count.
+  void _refreshRecentReads(WidgetRef ref) {
+    ref.invalidate(recentManagerProvider);
+    ref.invalidate(databaseStatsProvider);
   }
 }

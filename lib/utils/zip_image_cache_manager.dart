@@ -1,10 +1,16 @@
 import 'dart:async';
 import 'dart:collection';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
+import 'package:crypto/crypto.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+
+import 'app_logger.dart';
 
 class ZipImageCacheManager {
   static const defaultMaxCachedImages = 32;
@@ -68,6 +74,35 @@ class ZipImageCacheManager {
   }
 
   List<String> getImageFileNames() => _imageFileNames;
+
+  /// Persists [pageName]'s image as a cover thumbnail on disk so that the home
+  /// screen's recent-read list can load it with FileImage.
+  Future<String?> writeCoverPng(String pageName) async {
+    try {
+      final bytes = await getImageData(pageName);
+      if (bytes == null || bytes.isEmpty) return null;
+
+      final dir = await getApplicationSupportDirectory();
+      final coverDir = Directory(p.join(dir.path, 'zip_covers'));
+      if (!coverDir.existsSync()) {
+        await coverDir.create(recursive: true);
+      }
+      final key = sha256.convert(utf8.encode(zipPath)).toString();
+      final coverPath = p.join(coverDir.path, '$key.png');
+      final cover = File(coverPath);
+      if (!cover.existsSync()) {
+        await cover.writeAsBytes(bytes);
+      }
+      return cover.path;
+    } catch (error, stackTrace) {
+      AppLogger.error(
+        'Failed to write ZIP cover for $zipPath',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return null;
+    }
+  }
 
   Uint8List? getCachedImage(String path) => _getCachedImage(path);
 

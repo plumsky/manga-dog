@@ -7,9 +7,15 @@ class PathValidator {
     if (path.isEmpty) return false;
 
     // 1. no invalid characters
-    // path characters not allowed in Windows and Unix-like systems
+    // path characters not allowed in Windows and Unix-like systems.
+    // On Windows the drive letter prefix (e.g. "C:") legitimately contains ':'.
+    final pathWithoutDrive = Platform.isWindows &&
+            path.length >= 2 &&
+            RegExp(r'^[A-Za-z]:').hasMatch(path)
+        ? path.substring(2)
+        : path;
     final invalidChars = RegExp(r'[<>:"|?*\x00-\x1F]');
-    if (invalidChars.hasMatch(path)) {
+    if (invalidChars.hasMatch(pathWithoutDrive)) {
       return false;
     }
 

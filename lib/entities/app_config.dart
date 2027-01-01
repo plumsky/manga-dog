@@ -27,7 +27,8 @@ abstract class AppConfig with _$AppConfig {
     @Default(720.0) double windowHeight,
     @Default(false) bool isMaximized,
     String? lastOpenedFolder,
-    @Default([]) List<String> recentFolders
+    @Default([]) List<String> recentFolders,
+    @Default('') String readerShortcuts
   }) = _AppConfig;
 
   factory AppConfig.fromSetting(AppSetting settings) {
@@ -52,6 +53,7 @@ abstract class AppConfig with _$AppConfig {
       isMaximized: settings.isMaximized,
       lastOpenedFolder: settings.lastOpenedFolder,
       recentFolders: settings.recentFolders,
+      readerShortcuts: settings.readerShortcuts,
     );
   }
   factory AppConfig.fromJson(Map<String, dynamic> json) =>

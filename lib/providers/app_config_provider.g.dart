@@ -41,7 +41,7 @@ final class AppConfigNotifierProvider
   }
 }
 
-String _$appConfigNotifierHash() => r'9c3045b927e0d65cd1c6a0295bb1c784710b50ae';
+String _$appConfigNotifierHash() => r'0cce58feaead6419cfb890ef991eea88e3b5f052';
 
 abstract class _$AppConfigNotifier extends $Notifier<AppConfig> {
   AppConfig build();

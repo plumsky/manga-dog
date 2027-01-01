@@ -7,6 +7,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../entities/app_config.dart';
 import '../entities/app_setting.dart';
 import '../objectbox.g.dart';
+import '../utils/reader_shortcuts.dart';
 import 'objectbox_database.dart';
 
 part 'app_config_provider.g.dart';
@@ -27,28 +28,27 @@ class AppConfigNotifier extends _$AppConfigNotifier {
 
   Future<void> _initialize() async {
     try {
-      final db = ref.read(objectBoxDatabaseProvider.future);
-      await db.then((database) async {
-        _settingsBox = database.appSettingsBox;
+      final db = await ref.read(objectBoxDatabaseProvider.future);
+      if (!ref.mounted) return;
+      _settingsBox = db.appSettingsBox;
 
-        // 检查是否有现有的设置
-        _settings = _settingsBox.get(1); // 使用ID 1作为全局设置
+      // 检查是否有现有的设置
+      _settings = _settingsBox.get(1); // 使用ID 1作为全局设置
 
-        if (_settings == null) {
-          // 创建默认设置
-          _settings = AppSetting(id: 1);
-          _settingsBox.put(_settings!);
-        }
+      if (_settings == null) {
+        // 创建默认设置
+        _settings = AppSetting(id: 1);
+        _settingsBox.put(_settings!);
+      }
 
-        // 更新状态
-        state = AppConfig.fromSetting(_settings!);
+      // 更新状态
+      state = AppConfig.fromSetting(_settings!);
 
-        _startPolling();
-      });
+      _startPolling();
     } catch (e) {
       AppLogger.error('Init config failed: $e');
       /// Use default config on error
-      state = const AppConfig();
+      if (ref.mounted) state = const AppConfig();
     }
   }
 
@@ -188,6 +188,13 @@ class AppConfigNotifier extends _$AppConfigNotifier {
       recent.insert(0, path);
       if (recent.length > 10) recent.removeLast();
       settings.recentFolders = recent;
+      return settings;
+    });
+  }
+
+  Future<void> setReaderShortcuts(ReaderShortcuts shortcuts) async {
+    await _updateSettings((settings) {
+      settings.readerShortcuts = shortcuts.toJson();
       return settings;
     });
   }

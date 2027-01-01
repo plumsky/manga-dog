@@ -1,13 +1,16 @@
 import 'dart:collection';
+import 'dart:math' as math;
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:manga_dog/providers/reader_shortcuts_provider.dart';
 import 'package:manga_dog/utils/app_logger.dart';
-import 'package:manga_dog/utils/keyboard_manager.dart';
 import 'package:manga_dog/utils/page_source.dart';
+import 'package:manga_dog/utils/reader_shortcuts.dart';
 import 'package:photo_view/photo_view.dart';
 
 import '../widgets/auto_hide_widget.dart';
@@ -21,6 +24,7 @@ class ShowPictures extends HookConsumerWidget {
   final ScrollController _controller = ScrollController();
 
   final GlobalKey<ControllableAutoHideWidgetState> _widgetKeyPage = GlobalKey();
+  final GlobalKey<_PageViewerState> _pageViewerKey = GlobalKey<_PageViewerState>();
 
   /// Keeps decoded main-view providers alive even when the source's byte LRU
   /// evicts a page while thumbnail scrolling.
@@ -31,6 +35,9 @@ class ShowPictures extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final desktop = isDesktopPlatform(defaultTargetPlatform);
+    final shortcuts = ref.watch(readerShortcutsProvider);
+
     final screenHeight = MediaQuery.of(context).size.height;
     final screenWidth = MediaQuery.of(context).size.width;
     final bottomBarHeight = screenHeight / 5;
@@ -55,18 +62,30 @@ class ShowPictures extends HookConsumerWidget {
         }
       }
 
+      void onSelectedChanged() {
+        final maxExtent = _controller.position.maxScrollExtent;
+        final target = (selectedIndex.value * itemWidth + thumbWidth / 2)
+            .clamp(0.0, maxExtent);
+        if ((_controller.position.pixels - target).abs() > 1) {
+          _controller.animateTo(
+            target,
+            duration: const Duration(milliseconds: 180),
+            curve: Curves.easeOut,
+          );
+        }
+      }
+
       _controller.addListener(onScroll);
-      _initKeyActions(source.pageCount, selectedIndex);
+      selectedIndex.addListener(onSelectedChanged);
       return () {
         _controller.removeListener(onScroll);
-        KeyboardManager().unregisterKeyEvent(LogicalKeyboardKey.arrowRight);
-        KeyboardManager().unregisterKeyEvent(LogicalKeyboardKey.arrowLeft);
+        selectedIndex.removeListener(onSelectedChanged);
         _viewerProviders.clear();
         source.dispose();
       };
     }, []);
 
-    return Scaffold(
+    final page = Scaffold(
       backgroundColor: Colors.black,
       body: Column(
         children: [
@@ -74,12 +93,14 @@ class ShowPictures extends HookConsumerWidget {
             child: ValueListenableBuilder<int>(
               valueListenable: selectedIndex,
               builder: (context, index, _) => _PageViewer(
+                key: _pageViewerKey,
                 source: source,
                 index: index,
                 providerCache: _viewerProviders,
                 maxCachedProviders: _maxViewerProviders,
                 visible: visible,
                 overlayKey: _widgetKeyPage,
+                desktop: desktop,
               ),
             ),
           ),
@@ -183,27 +204,56 @@ class ShowPictures extends HookConsumerWidget {
         child: Icon(CupertinoIcons.back),
       ),
     );
+
+    if (!desktop) return page;
+
+    return Shortcuts(
+      shortcuts: {
+        for (final entry in shortcuts.toActivatorMap().entries)
+          entry.key: _ReaderIntent(entry.value),
+      },
+      child: Actions(
+        actions: {
+          _ReaderIntent: CallbackAction<_ReaderIntent>(
+            onInvoke: (intent) {
+              _handleShortcut(
+                intent.action,
+                selectedIndex,
+                source.pageCount,
+              );
+              return null;
+            },
+          ),
+        },
+        child: Focus(autofocus: true, child: page),
+      ),
+    );
   }
 
-  void _initKeyActions(int maxIndex, ValueNotifier<int> selectedIndex) {
-    KeyboardManager().registerKeyEvent(
-      key: LogicalKeyboardKey.arrowRight,
-      onUp: () {
-        if (selectedIndex.value < maxIndex - 1) {
-          selectedIndex.value += 1;
-        }
-      },
-    );
-
-    KeyboardManager().registerKeyEvent(
-      key: LogicalKeyboardKey.arrowLeft,
-      onUp: () {
-        if (selectedIndex.value > 0) {
-          selectedIndex.value -= 1;
-        }
-      },
-    );
+  void _handleShortcut(
+    ReaderShortcutAction action,
+    ValueNotifier<int> selectedIndex,
+    int pageCount,
+  ) {
+    switch (action) {
+      case ReaderShortcutAction.previousPage:
+        if (selectedIndex.value > 0) selectedIndex.value -= 1;
+      case ReaderShortcutAction.nextPage:
+        if (selectedIndex.value < pageCount - 1) selectedIndex.value += 1;
+      case ReaderShortcutAction.zoomIn:
+        _pageViewerKey.currentState?.zoomBy(1.25);
+      case ReaderShortcutAction.zoomOut:
+        _pageViewerKey.currentState?.zoomBy(1 / 1.25);
+      case ReaderShortcutAction.resetZoom:
+        _pageViewerKey.currentState?.resetZoom();
+    }
   }
+}
+
+class _ReaderIntent extends Intent {
+  const _ReaderIntent(this.action);
+
+  final ReaderShortcutAction action;
 }
 
 /// Main page viewer: owns its load lifecycle so thumbnail scrolling never
@@ -211,12 +261,14 @@ class ShowPictures extends HookConsumerWidget {
 /// one decodes to avoid black-flash bouncing.
 class _PageViewer extends StatefulWidget {
   const _PageViewer({
+    super.key,
     required this.source,
     required this.index,
     required this.providerCache,
     required this.maxCachedProviders,
     required this.visible,
     required this.overlayKey,
+    required this.desktop,
   });
 
   final MangaPageSource source;
@@ -225,12 +277,22 @@ class _PageViewer extends StatefulWidget {
   final int maxCachedProviders;
   final ValueNotifier<bool> visible;
   final GlobalKey<ControllableAutoHideWidgetState> overlayKey;
+  final bool desktop;
 
   @override
   State<_PageViewer> createState() => _PageViewerState();
 }
 
 class _PageViewerState extends State<_PageViewer> {
+  static const _maxZoomFactor = 6.0;
+  static const _wheelZoomSensitivity = 0.0015;
+
+  final _photoController = PhotoViewController();
+  final _scaleStateController = PhotoViewScaleStateController();
+  double? _baseScale;
+  Offset? _dragOriginPosition;
+  Offset? _dragOriginLocal;
+
   ImageProvider? _provider;
   int? _loadedIndex;
   int? _pendingIndex;
@@ -239,6 +301,13 @@ class _PageViewerState extends State<_PageViewer> {
   void initState() {
     super.initState();
     _load(widget.index);
+  }
+
+  @override
+  void dispose() {
+    _photoController.dispose();
+    _scaleStateController.dispose();
+    super.dispose();
   }
 
   @override
@@ -255,6 +324,9 @@ class _PageViewerState extends State<_PageViewer> {
       return;
     }
     final clamped = index.clamp(0, widget.source.pageCount - 1);
+    if (_loadedIndex != null && _loadedIndex != clamped) {
+      _resetZoom();
+    }
     _pendingIndex = clamped;
 
     final cached = widget.providerCache[clamped] ?? _resolveProvider(clamped);
@@ -320,18 +392,97 @@ class _PageViewerState extends State<_PageViewer> {
 
   void _onScaleChanged(PhotoViewScaleState scale) {
     AppLogger.debug('Scale changed: $scale');
-    widget.visible.value = (scale == PhotoViewScaleState.initial);
+    widget.visible.value = scale == PhotoViewScaleState.initial ||
+        scale == PhotoViewScaleState.zoomedOut;
+  }
+
+  /// Scales around the viewport center while keeping the zoom within
+  /// [1x fitted, _maxZoomFactor x fitted] of the current page.
+  void zoomBy(double factor) {
+    final current = _photoController.scale;
+    if (current == null || current <= 0) return;
+    _baseScale ??= current;
+    final base = _baseScale!;
+    final next = (current * factor).clamp(base, base * _maxZoomFactor);
+    if (next == current) return;
+    _photoController.scale = next;
+    widget.visible.value = next <= base * 1.001;
+  }
+
+  void _resetZoom() {
+    _scaleStateController.setInvisibly(PhotoViewScaleState.initial);
+    _photoController.reset();
+    _baseScale = null;
+  }
+
+  void resetZoom() {
+    _resetZoom();
+    if (!widget.visible.value) widget.visible.value = true;
+  }
+
+  void _onPointerSignal(PointerSignalEvent event) {
+    if (!widget.desktop || event is! PointerScrollEvent) return;
+    final dy = event.scrollDelta.dy;
+    if (dy == 0) return;
+    final factor = math.exp(-dy * _wheelZoomSensitivity).clamp(0.6, 1.6);
+    zoomBy(factor);
+  }
+
+  bool _isPrimaryMouse(PointerEvent event) =>
+      widget.desktop &&
+      event.kind == PointerDeviceKind.mouse &&
+      event.buttons & kPrimaryMouseButton != 0;
+
+  void _onPointerDown(PointerDownEvent event) {
+    if (!_isPrimaryMouse(event)) return;
+    _dragOriginPosition = _photoController.position;
+    _dragOriginLocal = event.localPosition;
+  }
+
+  void _onPointerMove(PointerMoveEvent event) {
+    if (!_isPrimaryMouse(event) ||
+        _dragOriginPosition == null ||
+        _dragOriginLocal == null) {
+      return;
+    }
+    _photoController.position =
+        _dragOriginPosition! + (event.localPosition - _dragOriginLocal!);
+  }
+
+  void _onPointerEnd(PointerEvent event) {
+    _dragOriginPosition = null;
+    _dragOriginLocal = null;
   }
 
   @override
   Widget build(BuildContext context) {
-    final viewer = _provider != null
+    final image = _provider != null
         ? PhotoView(
             key: ValueKey<int>(_loadedIndex ?? widget.index),
             imageProvider: _provider,
+            controller: _photoController,
+            scaleStateController: _scaleStateController,
+            minScale: PhotoViewComputedScale.contained,
+            maxScale: PhotoViewComputedScale.contained * _maxZoomFactor,
             scaleStateChangedCallback: _onScaleChanged,
+            // Desktop mouse pan/zoom/signal is handled explicitly below.
+            disableGestures: widget.desktop,
           )
         : Center(child: LoadingWidget());
+
+    final viewer = widget.desktop
+        ? GestureDetector(
+            onDoubleTap: resetZoom,
+            child: Listener(
+              onPointerSignal: _onPointerSignal,
+              onPointerDown: _onPointerDown,
+              onPointerMove: _onPointerMove,
+              onPointerUp: _onPointerEnd,
+              onPointerCancel: _onPointerEnd,
+              child: image,
+            ),
+          )
+        : image;
 
     return Stack(
       alignment: AlignmentGeometry.topCenter,

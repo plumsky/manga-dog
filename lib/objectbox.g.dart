@@ -22,7 +22,7 @@ final _entities = <obx_int.ModelEntity>[
   obx_int.ModelEntity(
     id: const obx_int.IdUid(2, 5121943618149718626),
     name: 'AppSetting',
-    lastPropertyId: const obx_int.IdUid(23, 841285738984438038),
+    lastPropertyId: const obx_int.IdUid(24, 6061199945085315070),
     flags: 0,
     properties: <obx_int.ModelProperty>[
       obx_int.ModelProperty(
@@ -161,6 +161,12 @@ final _entities = <obx_int.ModelEntity>[
         id: const obx_int.IdUid(23, 841285738984438038),
         name: 'updatedAt',
         type: 10,
+        flags: 0,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(24, 6061199945085315070),
+        name: 'readerShortcuts',
+        type: 9,
         flags: 0,
       ),
     ],
@@ -544,7 +550,8 @@ obx_int.ModelDefinition getObjectBoxModel() {
         final recentFoldersOffset = fbb.writeList(
           object.recentFolders.map(fbb.writeString).toList(growable: false),
         );
-        fbb.startTable(24);
+        final readerShortcutsOffset = fbb.writeString(object.readerShortcuts);
+        fbb.startTable(25);
         fbb.addInt64(0, object.id);
         fbb.addInt64(1, object.themeModeIndex);
         fbb.addOffset(2, languageOffset);
@@ -568,6 +575,7 @@ obx_int.ModelDefinition getObjectBoxModel() {
         fbb.addOffset(20, recentFoldersOffset);
         fbb.addInt64(21, object.createdAt.millisecondsSinceEpoch);
         fbb.addInt64(22, object.updatedAt.millisecondsSinceEpoch);
+        fbb.addOffset(23, readerShortcutsOffset);
         fbb.finish(fbb.endTable());
         return object.id;
       },
@@ -682,7 +690,10 @@ obx_int.ModelDefinition getObjectBoxModel() {
           )
           ..updatedAt = DateTime.fromMillisecondsSinceEpoch(
             const obx_int.Int64Reader().vTableGet(buffer, rootOffset, 48, 0),
-          );
+          )
+          ..readerShortcuts = const obx_int.StringReader(
+            asciiOptimization: true,
+          ).vTableGet(buffer, rootOffset, 50, '');
 
         return object;
       },
@@ -1146,6 +1157,11 @@ class AppSetting_ {
   /// See [AppSetting.updatedAt].
   static final updatedAt = obx.QueryDateProperty<AppSetting>(
     _entities[0].properties[22],
+  );
+
+  /// See [AppSetting.readerShortcuts].
+  static final readerShortcuts = obx.QueryStringProperty<AppSetting>(
+    _entities[0].properties[23],
   );
 }
 

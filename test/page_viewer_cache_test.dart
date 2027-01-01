@@ -1,9 +1,12 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:manga_dog/pages/show_pictures.dart';
+import 'package:manga_dog/providers/reader_shortcuts_provider.dart';
 import 'package:manga_dog/utils/page_source.dart';
+import 'package:manga_dog/utils/reader_shortcuts.dart';
 import 'package:manga_dog/widgets/loading_widget.dart';
 import 'package:manga_dog/widgets/rounded_image.dart';
 import 'package:material_ui/material_ui.dart';
@@ -54,7 +57,14 @@ void main() {
       }
     }
 
-    await tester.pumpWidget(MaterialApp(home: ShowPictures(source: source)));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          readerShortcutsProvider.overrideWithValue(ReaderShortcuts.defaults()),
+        ],
+        child: MaterialApp(home: ShowPictures(source: source)),
+      ),
+    );
     await settleViewer();
 
     expect(find.byType(PhotoView), findsOneWidget);

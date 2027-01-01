@@ -39,6 +39,7 @@ _AppConfig _$AppConfigFromJson(Map<String, dynamic> json) => _AppConfig(
           ?.map((e) => e as String)
           .toList() ??
       const [],
+  readerShortcuts: json['readerShortcuts'] as String? ?? '',
 );
 
 Map<String, dynamic> _$AppConfigToJson(_AppConfig instance) =>
@@ -63,6 +64,7 @@ Map<String, dynamic> _$AppConfigToJson(_AppConfig instance) =>
       'isMaximized': instance.isMaximized,
       'lastOpenedFolder': instance.lastOpenedFolder,
       'recentFolders': instance.recentFolders,
+      'readerShortcuts': instance.readerShortcuts,
     };
 
 const _$ThemeModeEnumMap = {

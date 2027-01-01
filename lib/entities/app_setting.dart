@@ -36,6 +36,9 @@ class AppSetting {
 
   List<String> recentFolders = [];
 
+  /// JSON-encoded [ReaderShortcuts]; empty string means built-in defaults.
+  String readerShortcuts = '';
+
   @Property(type: PropertyType.date)
   DateTime createdAt = DateTime.now();
   @Property(type: PropertyType.date)

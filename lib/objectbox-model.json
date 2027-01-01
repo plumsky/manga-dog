@@ -5,7 +5,7 @@
   "entities": [
     {
       "id": "2:5121943618149718626",
-      "lastPropertyId": "23:841285738984438038",
+      "lastPropertyId": "24:6061199945085315070",
       "name": "AppSetting",
       "properties": [
         {
@@ -123,6 +123,11 @@
           "id": "23:841285738984438038",
           "name": "updatedAt",
           "type": 10
+        },
+        {
+          "id": "24:6061199945085315070",
+          "name": "readerShortcuts",
+          "type": 9
         }
       ],
       "relations": []

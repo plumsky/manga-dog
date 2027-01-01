@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:path/path.dart' as p;
@@ -8,6 +9,7 @@ import 'package:manga_dog/utils/app_logger.dart';
 import 'package:manga_dog/utils/files_sort_helper.dart';
 import 'package:manga_dog/utils/page_source.dart';
 import 'package:manga_dog/utils/pdf_page_source.dart';
+import 'package:manga_dog/utils/reader_shortcuts.dart';
 import 'package:manga_dog/utils/zip_image_cache_manager.dart';
 import 'package:manga_dog/widgets/loading_widget.dart';
 import 'package:manga_dog/widgets/reflected_widget.dart';
@@ -16,6 +18,7 @@ import '../generated/l10n.dart';
 import '../providers/objectbox_database.dart';
 import '../utils/file_system_utils.dart';
 import '../widgets/rounded_image.dart';
+import 'settings_pages.dart';
 import 'show_pictures.dart';
 
 class HomePages extends ConsumerWidget {
@@ -31,6 +34,20 @@ class HomePages extends ConsumerWidget {
         title: Text('Manga dog', style: TextStyle(color: Colors.white)),
         backgroundColor: Colors.transparent,
         centerTitle: true,
+        actions: [
+          if (isDesktopPlatform(defaultTargetPlatform))
+            IconButton(
+              icon: const Icon(Icons.settings, color: Colors.white),
+              tooltip: '快捷键设置',
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const SettingsPages(),
+                  ),
+                );
+              },
+            ),
+        ],
       ),
       body: Column(
         children: [
